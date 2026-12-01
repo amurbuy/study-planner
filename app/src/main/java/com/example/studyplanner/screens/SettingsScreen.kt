@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -41,6 +42,17 @@ fun SettingsScreen(
     ) { granted ->
         if (granted) viewModel.setRemindersEnabled(true)
     }
+
+    // Same dialog for the test button: send the test reminder once permission is granted
+    val testPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) viewModel.sendTestReminder()
+    }
+
+    val needsPermissionRequest =
+        !ReminderNotification.hasPermission(context) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     Scaffold(
         topBar = { AppTopBar(title = "Settings", onBack = onBack) }
@@ -80,15 +92,26 @@ fun SettingsScreen(
                 Switch(
                     checked = remindersEnabled,
                     onCheckedChange = { enabled ->
-                        if (enabled && !ReminderNotification.hasPermission(context) &&
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                        ) {
+                        if (enabled && needsPermissionRequest) {
                             reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
                             viewModel.setRemindersEnabled(enabled)
                         }
                     }
                 )
+            }
+
+            OutlinedButton(
+                onClick = {
+                    if (needsPermissionRequest) {
+                        testPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.sendTestReminder()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Send test reminder now")
             }
         }
     }
