@@ -14,6 +14,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 object SettingsRepository {
 
     private val DARK_THEME = booleanPreferencesKey("dark_theme")
+    private val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
 
     private lateinit var dataStore: DataStore<Preferences>
 
@@ -29,6 +30,17 @@ object SettingsRepository {
     suspend fun setDarkTheme(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[DARK_THEME] = enabled
+        }
+    }
+
+    val remindersEnabled: Flow<Boolean>
+        get() = dataStore.data.map { preferences ->
+            preferences[REMINDERS_ENABLED] ?: false
+        }
+
+    suspend fun setRemindersEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[REMINDERS_ENABLED] = enabled
         }
     }
 }
