@@ -59,4 +59,8 @@ object TaskRepository {
         val task = taskDao.getTaskById(id) ?: return
         taskDao.updateTask(task.copy(isCompleted = !task.isCompleted))
     }
+
+    // Used by ReminderWorker in the background
+    suspend fun countUnfinishedTasks(): Int =
+        taskDao.countUnfinishedTasks()
 }

@@ -28,4 +28,8 @@ interface TaskDao {
     // Delete
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteTaskById(id: Int)
+
+    // Count tasks that are not completed yet (used by the daily reminder)
+    @Query("SELECT COUNT(*) FROM tasks WHERE isCompleted = 0")
+    suspend fun countUnfinishedTasks(): Int
 }
