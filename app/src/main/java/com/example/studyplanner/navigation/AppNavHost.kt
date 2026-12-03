@@ -79,7 +79,14 @@ fun AppNavHost(
         }
 
         composable("settings") {
-            SettingsScreen(onBack = { navController.navigateUp() })
+            SettingsScreen(
+                onBack = { navController.navigateUp() },
+                onSignedOut = {
+                    navController.navigate("login") {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable("books") {

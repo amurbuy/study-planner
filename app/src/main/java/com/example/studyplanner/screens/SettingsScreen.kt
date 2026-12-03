@@ -26,24 +26,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyplanner.components.AppTopBar
 import com.example.studyplanner.reminder.ReminderNotification
 import com.example.studyplanner.viewmodel.SettingsViewModel
+import androidx.compose.material3.HorizontalDivider
+import com.example.studyplanner.viewmodel.AuthViewModel
 
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = viewModel()
+    onSignedOut: () -> Unit,
+    viewModel: SettingsViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()
 ) {
+    val authState by authViewModel.uiState.collectAsState()
     val context = LocalContext.current
     val darkTheme by viewModel.darkTheme.collectAsState()
     val remindersEnabled by viewModel.remindersEnabled.collectAsState()
 
-    // Shows the system "Allow notifications?" dialog; the result tells us what the user chose
     val reminderPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) viewModel.setRemindersEnabled(true)
     }
 
-    // Same dialog for the test button: send the test reminder once permission is granted
     val testPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -112,6 +115,20 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Send test reminder now")
+            }
+
+            HorizontalDivider()
+
+            Text("Account", style = MaterialTheme.typography.titleMedium)
+            Text("Signed in as ${authState.userEmail ?: "unknown"}")
+            OutlinedButton(
+                onClick = {
+                    authViewModel.signOut()
+                    onSignedOut()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Sign out")
             }
         }
     }
