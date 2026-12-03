@@ -14,12 +14,24 @@ import com.example.studyplanner.screens.SettingsScreen
 import com.example.studyplanner.screens.StatsScreen
 import com.example.studyplanner.screens.TaskDetailScreen
 import com.example.studyplanner.screens.TaskListScreen
+import com.example.studyplanner.screens.LoginScreen
 
 @Composable
 fun AppNavHost(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    startDestination: String = "task_list"
 ) {
-    NavHost(navController = navController, startDestination = "task_list") {
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        composable("login") {
+            LoginScreen(
+                onLoggedIn = {
+                    navController.navigate("task_list") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable("task_list") {
             TaskListScreen(
